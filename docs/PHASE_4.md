@@ -51,7 +51,7 @@ Point `TEST_DATABASE_URL` at a separate migrated PostgreSQL database. Run `bun r
 - Same-pitch moves are supported. A moved reservation has one completed replacement in its chain. Offline balances are collected in full, and exports above 5,000 rows require a narrower filter.
 - A paid coupon order must meet the ₹1 checkout minimum. Redeemed usage remains counted after cancellation.
 - Processed offline payments reflect the operator’s report. Outstanding balances, gross booking value and net captured funds have separate definitions. Provider bank settlement requires external settlement data.
-- Stage with real Razorpay test credentials and Resend configuration. Verify signed refund deliveries, scheduled reminders, provider failure recovery and the deployed job token.
+- Stage with real Razorpay test credentials and SMTP configuration. Verify signed refund deliveries, scheduled reminders, provider failure recovery and the deployed job token.
 - Measure API latency against representative venue and booking volume. Review accessibility with a formal WCAG audit.
 - Configure production monitoring, backups, restore tests, CI/CD and operational alert routing during Phase 5.
 

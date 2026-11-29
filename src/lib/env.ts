@@ -11,8 +11,17 @@ const schema = z
     APP_URL: z.url({ protocol: /^https?$/ }),
     AUTH_GOOGLE_ID: optional,
     AUTH_GOOGLE_SECRET: optional,
-    EMAIL_FROM: optional,
-    EMAIL_PROVIDER_API_KEY: optional,
+    SMTP_FROM: z.preprocess(
+      (value) => value || undefined,
+      z.email().optional(),
+    ),
+    SMTP_HOST: optional,
+    SMTP_PORT: z.preprocess(
+      (value) => value || undefined,
+      z.coerce.number().int().min(1).max(65535).optional(),
+    ),
+    SMTP_USER: optional,
+    SMTP_PASS: optional,
     AUTH_TRUSTED_IP_HEADER: z.preprocess(
       (value) => value || undefined,
       z
@@ -38,11 +47,18 @@ const schema = z
         message: "Configure both Google credentials.",
       });
     }
-    if (Boolean(value.EMAIL_FROM) !== Boolean(value.EMAIL_PROVIDER_API_KEY)) {
+    const smtp = [
+      value.SMTP_HOST,
+      value.SMTP_USER,
+      value.SMTP_PASS,
+      value.SMTP_FROM,
+    ];
+    if ((smtp.some(Boolean) || value.SMTP_PORT) && !smtp.every(Boolean)) {
       ctx.addIssue({
         code: "custom",
-        path: ["EMAIL_FROM"],
-        message: "Configure both email settings.",
+        path: ["SMTP_HOST"],
+        message:
+          "Configure SMTP_HOST, SMTP_USER, SMTP_PASS, and SMTP_FROM together.",
       });
     }
     const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(
@@ -56,11 +72,11 @@ const schema = z
           message: "A deployed instance requires HTTPS.",
         });
       }
-      if (!value.EMAIL_PROVIDER_API_KEY) {
+      if (!value.SMTP_HOST) {
         ctx.addIssue({
           code: "custom",
-          path: ["EMAIL_PROVIDER_API_KEY"],
-          message: "A deployed instance requires email delivery.",
+          path: ["SMTP_HOST"],
+          message: "A deployed instance requires SMTP email delivery.",
         });
       }
     }

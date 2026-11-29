@@ -11,7 +11,7 @@ flowchart LR
   Direct --> PG
   Cron["Vercel Cron"] --> Vercel
   Razorpay["Signed webhooks and checkout"] --> Vercel
-  Vercel --> Services["Cloudinary and Resend"]
+  Vercel --> Services["Cloudinary and SMTP"]
   Vercel --> Monitor["OTLP and log drain"]
 ```
 

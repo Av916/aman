@@ -16,7 +16,7 @@ The new modules live in `src/modules/{bookings,checkout,inventory,payments,addon
 
 Run `bun run test` with a separate migrated `TEST_DATABASE_URL`. Run `bun run test:e2e` for the production-build browser suite. Playwright starts a loopback-only Razorpay mock and intercepts the Checkout script. The automated suite uses isolated PostgreSQL, mock payment captures, and local email files. It covers Phase 1 and Phase 2 regressions.
 
-Live Razorpay test checkout, provider webhook delivery, Resend delivery and the deployed scheduler depend on deployment credentials and configuration. The app requires an INR amount of at least 100 paise for paid checkout. The current PDF uses a Latin-character font and substitutes unsupported glyphs. Formal WCAG 2.2 AA and representative hosted latency benchmarks remain pending.
+Live Razorpay test checkout, provider webhook delivery, SMTP delivery and the deployed scheduler depend on deployment credentials and configuration. The app requires an INR amount of at least 100 paise for paid checkout. The current PDF uses a Latin-character font and substitutes unsupported glyphs. Formal WCAG 2.2 AA and representative hosted latency benchmarks remain pending.
 
 ## Local performance measurements
 

@@ -16,7 +16,7 @@ flowchart LR
   Services --> Outbound["Account email"]
   Repos --> Prisma["Prisma 7 + pg pool"]
   Prisma --> DB[("PostgreSQL")]
-  Outbound --> Delivery["Resend or local email files"]
+  Outbound --> Delivery["SMTP or local email files"]
 ```
 
 Route handlers parse HTTP inputs and translate service results. Domain services coordinate account workflows. Repositories own database queries and transactions. Dashboard guards bind access to the current server-side account role, and the self-service profile API derives the target account ID from the session.
@@ -119,10 +119,10 @@ flowchart LR
   Inventory --> Outbox["Transactional outbox"]
   Scheduler["Scheduler"] --> Worker["Expiry and reconciliation workers"]
   Worker --> Outbox
-  Outbox --> Delivery["Receipts, Resend and refunds"]
+  Outbox --> Delivery["Receipts, SMTP email and refunds"]
 ```
 
-Booking locks follow the existing venue and pitch order. A separate customer row lock serializes hold limits. Razorpay and Resend requests occur above the transaction boundary. Durable inbox and outbox records cover retries across app instances.
+Booking locks follow the existing venue and pitch order. A separate customer row lock serializes hold limits. Razorpay and SMTP requests occur outside database transactions. Durable inbox and outbox records cover retries across app instances.
 
 ## Phase 4
 

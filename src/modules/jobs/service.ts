@@ -1,8 +1,8 @@
 import { bookingSettings } from "@/modules/bookings/settings";
 import { notify } from "@/modules/notifications/service";
 import { z } from "zod";
-import { AppError } from "@/lib/api";
 import { getEnv } from "@/lib/env";
+import { sendEmail } from "@/lib/mail";
 import { getPrisma } from "@/lib/prisma";
 import { expireBooking } from "@/modules/bookings/booking.service";
 import {
@@ -20,9 +20,6 @@ import { processWebhook } from "@/modules/payments/webhook.service";
 import { sendCompensation } from "@/modules/payments/refund.service";
 import type { PaymentGateway } from "@/modules/payments/payment.provider";
 import { generateReceipt } from "@/modules/receipts/service";
-import { randomUUID } from "node:crypto";
-import { link, mkdir, unlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 
 const operationalEmail = z.object({
   to: z.email(),
@@ -220,48 +217,10 @@ async function deliverEmail(
   title: string,
   text: string,
 ) {
-  const env = getEnv();
-  const subject = `PitchMate · ${title}`;
-  if (!env.EMAIL_PROVIDER_API_KEY) {
-    const directory = process.env.PITCHMATE_MAIL_DIR ?? ".pitchmate-mail";
-    await mkdir(directory, { recursive: true, mode: 0o700 });
-    const target = join(directory, `notification-${id}.json`);
-    const temporary = join(directory, `.${randomUUID()}.pending`);
-    try {
-      await writeFile(temporary, JSON.stringify({ to, subject, text }), {
-        flag: "wx",
-        mode: 0o600,
-      });
-      await link(temporary, target);
-    } catch (error) {
-      if (!(
-        error instanceof Error &&
-        "code" in error &&
-        error.code === "EEXIST"
-      ))
-        throw error;
-    } finally {
-      await unlink(temporary).catch(() => {});
-    }
-    return;
-  }
-  const reply = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    signal: AbortSignal.timeout(6000),
-    headers: {
-      Authorization: `Bearer ${env.EMAIL_PROVIDER_API_KEY}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": key,
-    },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
-      to: [to],
-      subject,
-      text,
-    }),
-  });
-  if (!reply.ok)
-    throw new AppError(503, "DELIVERY_FAILED", "Email provider unavailable.");
+  await sendEmail(
+    { to, subject: `PitchMate · ${title}`, text },
+    { fileId: id, dedupeKey: key },
+  );
 }
 
 export async function processOutbox(injected?: PaymentGateway, size = 10) {

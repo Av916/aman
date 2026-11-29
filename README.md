@@ -38,12 +38,27 @@ To create a local admin, set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `.e
 | `AUTH_SECRET`                                                        | Unique secret, minimum 32 characters. Share it across application instances.                                              |
 | `APP_URL`                                                            | Canonical origin with no trailing slash. Deployed instances require HTTPS. This also configures NextAuth's canonical URL. |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`                               | Set both to enable Google sign-in. Register `APP_URL/api/auth/callback/google` as the redirect URI.                       |
-| `EMAIL_FROM`, `EMAIL_PROVIDER_API_KEY`                               | Verified Resend sender and API key. Both are required for deployed instances.                                             |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`                   | Nodemailer SMTP server, login, password and sender address. Required for hosted delivery.                                 |
+| `SMTP_PORT`                                                          | Defaults to 587 with STARTTLS. Set 465 for implicit TLS.                                                                  |
 | `AUTH_TRUSTED_IP_HEADER`                                             | Optional lowercase header name from an ingress that overwrites this header with a single verified client IP.              |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Local Docker Compose database configuration.                                                                              |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`                            | Development admin provisioning.                                                                                           |
 | `PROVISION_ADMIN_EMAIL`, `PROVISION_ADMIN_PASSWORD`                  | One-time operator credentials for production provisioning. Inject both through your secret manager.                       |
 | `TEST_DATABASE_URL`                                                  | Separate disposable database for integration and browser tests.                                                           |
+
+### Send email using Gmail
+
+An existing Gmail address can send PitchMate email without a custom domain. Enable 2-Step Verification on a Google account that supports app passwords, then create an app password. Set these values in `.env` or in your host’s environment settings and restart or redeploy. The old `EMAIL_FROM` and `EMAIL_PROVIDER_API_KEY` settings can be removed. [Gmail SMTP settings](https://developers.google.com/workspace/gmail/imap/imap-smtp) · [Google App Passwords](https://support.google.com/accounts/answer/185833)
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=your-account@gmail.com
+SMTP_PASS=your-google-app-password
+SMTP_FROM=your-account@gmail.com
+```
+
+### Deploying
 
 For a deployment, run `bun run db:deploy` to apply committed migrations, then use `bun run build` and `bun run start`. Run `NODE_ENV=production bun run db:provision-admin --confirm` from a trusted operator environment to create a production admin. Remove the provisioning values after use. The command refuses to promote an existing account.
 

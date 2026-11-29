@@ -12,6 +12,4 @@ Phase 4 adds a reminder step to the CLI worker. External HTTP schedulers should 
 
 The expiry worker is idempotent and checkout independently enforces the deadline. Reconciliation polls recent order intents for seven days. Webhooks remain accepted after that interval. Outbox dispatch uses PostgreSQL row claims with `SKIP LOCKED`, leases, attempt-based fencing and bounded backoff.
 
-Refunds use the same provider idempotency key on every retry. Persisted provider refund IDs are polled until terminal. Provider-declared terminal failures and exhausted work remain visible for review. Receipt records use a unique booking key. Local email delivery uses deterministic file names. Resend calls use its idempotency header. Monitor failed work and deploy the scheduler before accepting real payments.
-
-[Resend email idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys)
+Refunds use the same provider idempotency key on every retry. Persisted provider refund IDs are polled until terminal. Provider-declared terminal failures and exhausted work remain visible for review. Receipt records use a unique booking key. Local queued emails use deterministic filenames, and SMTP retries reuse the same Message-ID. An ambiguous SMTP outcome can still lead to duplicate delivery. Monitor failed work and deploy the scheduler before accepting real payments.

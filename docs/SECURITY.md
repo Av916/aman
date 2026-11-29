@@ -22,7 +22,7 @@ Set a canonical HTTPS origin, share the Auth.js secret across replicas, and stor
 
 Delete expired rate-limit and verification rows periodically. Apply a retention policy to old reset rows and audit records according to the deployment's requirements. Keep the development mail directory private and clear it after testing.
 
-The local mail adapter is for local development and testing. Resend delivery is best-effort after the response. Monitor delivery failures and plan for a durable outbox before relying on automated retries. Administrative MFA, a full CSP for scripts, and an operational security review remain deployment follow-ups.
+The local mail adapter is for local development and testing. Account email is best-effort after the response. Nodemailer requires an encrypted SMTP connection. Monitor delivery failures and plan for a durable account email outbox before relying on automated retries. Administrative MFA, a full CSP for scripts, and an operational security review remain deployment follow-ups.
 
 ## Phase 2 access and media
 

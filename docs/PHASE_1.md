@@ -15,7 +15,7 @@ The pasted PitchMate brief governs this implementation. The attached TurfSlot SR
 
 ## Known limits
 
-Google's live authorization round-trip and Resend delivery require external credentials. The local email adapter and Google identity persistence can be tested independently. Owner verification appears in the dashboard. Approval and moderation use controlled operational access in this phase.
+Google's live authorization round-trip and SMTP delivery require external credentials. The local email adapter and Google identity persistence can be tested independently. Owner verification appears in the dashboard. Approval and moderation use controlled operational access in this phase.
 
 The LCP target is at most 2.5 seconds under representative conditions. A local production Chromium check recorded a median landing-page LCP of 0.86 seconds across three runs at a 390 px viewport, with 150 ms network latency, 1.6 Mbps download, and 4× CPU throttling. Field LCP and formal WCAG 2.2 AA conformance require deployment measurements and audits.
 

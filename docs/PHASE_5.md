@@ -20,7 +20,7 @@ docs/                       Launch and operating runbooks
 ## Open launch gates
 
 - [ ] Provision independent staging and production projects, databases and provider credentials.
-- [ ] Verify Google OAuth, Razorpay test-mode capture, signed webhooks, refunds, media and Resend delivery.
+- [ ] Verify Google OAuth, Razorpay test-mode capture, signed webhooks, refunds, media and SMTP delivery.
 - [ ] Verify CSP and external telemetry and alerts in staging.
 - [ ] Exercise hosted point-in-time restore and object storage recovery.
 - [ ] Measure representative authenticated traffic, target-device Web Vitals and full accessibility.
